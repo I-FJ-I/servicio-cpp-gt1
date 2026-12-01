@@ -1,0 +1,35 @@
+# Control de versiones y CI
+.git
+.gitattributes
+.github
+.githooks
+
+# Entorno de desarrollo y editores
+.devcontainer
+.vscode
+.idea
+.vs
+.clang-format
+.editorconfig
+
+# Directorios de compilación locales (evita mezclar builds del host)
+build/
+build-*/
+cmake-build-*/
+out/
+*.o
+*.obj
+*.a
+*.so
+*.exe
+
+# Secretos
+.env
+
+# Ni los tests ni la documentación se usan en la imagen
+tests/
+*.md
+
+# Los propios archivos de Docker
+Dockerfile
+.dockerignore
