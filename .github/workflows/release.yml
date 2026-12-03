@@ -7,12 +7,34 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  publish:
+  test:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    steps:
+      - name: Descarga del código
+        uses: actions/checkout@v4
+
+      - name: Instalación de herramientas de compilación
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build
+
+      - name: Configuración de CMake
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+
+      - name: Compilación
+        run: cmake --build build
+
+      - name: Ejecución de tests
+        run: ctest --test-dir build --output-on-failure
+
+  publish:
+    runs-on: ubuntu-24.04
+    needs: test
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Descarga del código
         uses: actions/checkout@v4
