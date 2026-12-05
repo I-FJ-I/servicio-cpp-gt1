@@ -3,6 +3,8 @@ name: Review IA
 on:
   pull_request_target: # pull_request_target en lugar de pull_request para que también se revisen los PR desde forks
     types: [opened] # Solo al abrir el PR
+    branches: [main] # Solo los PR cuya rama destino es main
+
 permissions:
   contents: read
 
@@ -23,7 +25,7 @@ jobs:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
       MODEL: ${{ vars.AI_REVIEW_MODEL }}
-      INSTRUCTIONS: .github/ai-review-instructions.md
+      INSTRUCTIONS: .github/ai-review.md
     steps:
       - name: Descarga de las instrucciones desde la rama destino
         uses: actions/checkout@v4
