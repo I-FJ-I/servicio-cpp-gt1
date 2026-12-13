@@ -43,8 +43,21 @@ FetchContent_MakeAvailable(nlohmann_json)
 add_library(algorithms STATIC src/algorithms/mergesort.cpp)
 target_include_directories(algorithms PUBLIC src)
 
-# Rutas de la API REST: separadas de main() para poder testearlas en proceso
-add_library(api STATIC src/api/server.cpp)
+add_library(
+  benchmarking STATIC
+  src/benchmark/algorithm_registry.cpp
+  src/benchmark/benchmark_runner.cpp
+  src/benchmark/runners/mergesort.cpp)
+target_include_directories(benchmarking PUBLIC src)
+target_link_libraries(benchmarking PRIVATE algorithms)
+
+# API HTTP: adaptadores de rutas y validación de peticiones
+add_library(
+  api STATIC
+  src/api/benchmark_endpoint.cpp
+  src/api/error_response.cpp
+  src/api/json_parser.cpp
+  src/api/server.cpp)
 target_include_directories(api PUBLIC src)
 target_link_libraries(api PUBLIC httplib::httplib)
 target_link_libraries(api PRIVATE benchmarking nlohmann_json::nlohmann_json)
