@@ -70,13 +70,39 @@ Como colaborador externo al equipo propietario de `servicio-cpp-gt1`, debes trab
 Cualquier algoritmo nuevo debe integrarse en el endpoint `POST /api/v1/benchmark` respetando el contrato común (`"language": "cpp"`) y cumpliendo estas reglas:
 
 - **Protocolo de medición:** Se deben ejecutar **5 mediciones** independientes (usando un reloj monótono de alta precisión como `std::chrono::steady_clock`) y devolver la **mediana** del tiempo en milisegundos (`timeMs`), con `"runs": 5`.
-- **Algoritmos de ordenación (`quicksort`, `insertionsort`, `selectionsort`):** Deben generar sus vectores de entrada de forma aleatoria en cada ejecución (por ejemplo, empleando `<random>` con `std::mt19937`).
+- **Algoritmos de ordenación (`quicksort`, `insertionsort`, `selectionsort`):** Usa entradas pseudoaleatorias que no favorezcan un orden concreto. Las cinco mediciones deben partir de copias sin ordenar de la misma entrada; `benchmark_integer_sort` ya prepara ese patrón para `std::vector<int>`.
 - **Fibonacci (`fibonacci`):** Debe implementarse mediante **programación dinámica** (enfoque iterativo/tabular).
 - **Multiplicación de matrices (`matmul`):** Debe operar sobre matrices cuadradas de dimensiones `size x size` según el parámetro `size` recibido en la petición.
 
+### Cómo añadir un algoritmo
+
+La API y el sistema de benchmarking están separados. Para integrar un algoritmo
+nuevo, sigue estos pasos:
+
+1. **Implementa el algoritmo** en `src/algorithms/<nombre>.cpp` y declara su
+   interfaz en el `.hpp` correspondiente. Esta capa no debe depender de HTTP ni
+   de la API.
+2. **Añade su ejecutor de benchmark** en
+   `src/benchmark/runners/<nombre>.cpp` y declara la función
+   `double benchmark_<nombre>(int size)` en su cabecera. Utiliza
+   `benchmark_integer_sort(size, funcion)`: genera la entrada y devuelve la
+   mediana de cinco ejecuciones.
+3. **Registra el ejecutor** en `src/benchmark/algorithm_registry.cpp`. Si el
+   nombre ya está reservado con `nullptr`, sustituye ese valor por la función
+   nueva; si es un algoritmo nuevo, añade una entrada al catálogo. El catálogo
+   alimenta tanto `GET /api/v1/algorithms` como la validación del benchmark: no
+   añadas rutas ni listas paralelas en `src/api/`.
+4. **Declara los nuevos `.cpp` en CMakeLists.txt**: el algoritmo en el target
+   `algorithms` y el ejecutor en `benchmarking`.
+5. **Añade tests**: tests unitarios del algoritmo y un test de integración que
+   compruebe el contrato del endpoint. Registra los tests en `tests/CMakeLists.txt`.
+
 ## 4. Tests y calidad del código
 
-- **Dónde va cada cosa:** el algoritmo en `src/algorithms/` (sin dependencias de la API), las rutas HTTP en `src/api/` y los tests en `tests/`. Toma como referencia `src/algorithms/mergesort.*` y `tests/test_mergesort.cpp`.
+- **Dónde va cada cosa:** los algoritmos puros en `src/algorithms/`, sus
+  ejecutores y el catálogo en `src/benchmark/`, la capa HTTP en `src/api/` y los
+  tests en `tests/`. Toma como referencia `src/algorithms/mergesort.*`,
+  `src/benchmark/runners/mergesort.*` y `tests/test_mergesort.cpp`.
 - **Tests unitarios:** Todo PR debe añadir tests unitarios con **GoogleTest** (registrados en `tests/CMakeLists.txt` con la etiqueta `unit`) que verifiquen que el algoritmo produce resultados exactos (por ejemplo, comprobando con `std::is_sorted` que el vector queda ordenado y que contiene los mismos elementos).
 - **Formato:** el código sigue el estilo de Google (`.clang-format`). El hook de pre-commit lo aplica solo; el CI rechaza el PR si algún fichero no está formateado. Usa `std::` explícito y no uses `using namespace` (lo prohíbe la guía de estilo de Google).
 - **Tests de integración:** El endpoint `POST /api/v1/benchmark` debe responder correctamente con el nuevo algoritmo sin romper los endpoints ni algoritmos existentes.
