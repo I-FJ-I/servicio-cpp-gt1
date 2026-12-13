@@ -1,6 +1,8 @@
 name: Review IA
 
 on:
+  # GitHub bloquea pull_request_target por defecto en repos públicos. Se ha configurado una política
+  # que permite este workflow, también en PR desde forks: Settings > Actions > Policies
   pull_request_target: # pull_request_target en lugar de pull_request para que también se revisen los PR desde forks
     types: [opened] # Solo al abrir el PR
     branches: [main] # Solo los PR cuya rama destino es main
