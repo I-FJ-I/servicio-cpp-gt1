@@ -20,7 +20,7 @@ Hay dos formas de preparar el entorno de desarrollo:
 - **clang-format 21.1.8** (`pip install clang-format==21.1.8`)
 - **Git**
 
-Las dependencias C++ (cpp-httplib y GoogleTest) las descarga CMake automáticamente con versión y hash fijados.
+Las dependencias C++ (cpp-httplib, nlohmann/json y GoogleTest) las descarga CMake automáticamente con versión y hash fijados.
 
 ## Puesta en marcha en local
 
@@ -75,8 +75,6 @@ Lo usan el `HEALTHCHECK` de la imagen Docker y el pipeline para saber si el serv
 
 ### Ejecutar benchmark
 
-> Pendiente de implementar: el endpoint todavía no está disponible.
-
 - **Endpoint:** `POST /api/v1/benchmark`
 - **Headers:** `Content-Type: application/json`
 
@@ -105,6 +103,31 @@ Lo usan el `HEALTHCHECK` de la imagen Docker y el pipeline para saber si el serv
 
 ### Algoritmos disponibles
 
+- **Endpoint:** `GET /api/v1/algorithms`
+- **Respuesta (`200 OK`):** `{"algorithms":["mergesort"]}`
+
+Actualmente solo `mergesort` está implementado. Los nombres `quicksort`,
+`insertionsort`, `selectionsort`, `fibonacci` y `matmul` están reservados para
+futuras implementaciones y responden `501 ALGORITHM_NOT_IMPLEMENTED` al solicitar
+un benchmark. Los nombres no reconocidos responden `400 INVALID_ALGORITHM`.
+
+Los errores de la API usan el formato `{"error":{"code":"...","message":"..."}}`
+y el tipo de contenido `application/json`.
+
+### Añadir un algoritmo
+
+El catálogo central está en `src/benchmark/algorithm_registry.cpp`. Para añadir
+un algoritmo:
+
+1. Implementa su benchmark en `src/benchmark/runners/<nombre>.cpp`; para
+   algoritmos de ordenación sobre `vector<int>`, reutiliza
+   `benchmark_integer_sort`.
+2. Añade el nuevo archivo a `benchmarking` en `CMakeLists.txt`.
+3. Asocia su función a la entrada correspondiente del catálogo.
+
+El endpoint de algoritmos y la validación del benchmark usan el mismo catálogo,
+así que no hay que mantener listas duplicadas. Una entrada con ejecutor
+`nullptr` se reconoce, pero sigue respondiendo `501` hasta que se implemente.
 - [X] `mergesort` (implementación base; algoritmo y tests listos, pendiente de exponerlo en el endpoint)
 - [ ] `quicksort`
 - [ ] `insertionsort`
@@ -116,8 +139,9 @@ Lo usan el `HEALTHCHECK` de la imagen Docker y el pipeline para saber si el serv
 
 ```text
 src/
-├── algorithms/   # Implementaciones de los algoritmos (sin dependencias)
-├── api/          # Rutas de la API REST (cpp-httplib)
+├── algorithms/   # Implementaciones puras de algoritmos
+├── api/          # Rutas HTTP, validación de peticiones y respuestas
+├── benchmark/    # Catálogo, medición y ejecutores de benchmarks
 └── main.cpp      # Punto de entrada: lee PORT y arranca el servidor
 tests/
 ├── test_mergesort.cpp   # Tests unitarios (etiqueta "unit")

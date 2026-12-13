@@ -1,18 +1,31 @@
 #include "api/server.hpp"
 
+#include <nlohmann/json.hpp>
+
+#include "api/benchmark_endpoint.hpp"
+#include "api/error_response.hpp"
+#include "benchmark/algorithm_registry.hpp"
+
 namespace bench::api {
 
 void register_routes(httplib::Server& server) {
-  // Endpoint de salud: lo usan el HEALTHCHECK del Dockerfile, el smoke test
-  // del pipeline y el despliegue para saber si el servicio está listo.
-  server.Get("/health", [](const httplib::Request&, httplib::Response& res) {
-    res.set_content(R"({"status":"UP"})", "application/json");
-  });
+  server.Get("/health",
+             [](const httplib::Request&, httplib::Response& response) {
+               response.set_content(R"({"status":"UP"})", "application/json");
+             });
 
-  // Cualquier ruta inexistente devuelve un JSON en vez de una página vacía
+  register_benchmark_route(server);
+
+  server.Get("/api/v1/algorithms",
+             [](const httplib::Request&, httplib::Response& response) {
+               const nlohmann::json result = {
+                   {"algorithms", benchmark::implemented_algorithm_names()}};
+               response.set_content(result.dump(), "application/json");
+             });
+
   server.set_error_handler([](const httplib::Request&, httplib::Response& res) {
     if (res.status == 404) {
-      res.set_content(R"({"error":"Not Found"})", "application/json");
+      set_error_response(res, 404, "NOT_FOUND", "route not found");
     }
   });
 }

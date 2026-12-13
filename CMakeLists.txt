@@ -28,21 +28,44 @@ FetchContent_Declare(
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(httplib)
 
+# Parser JSON para validar de forma estricta el cuerpo de los endpoints.
+set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+  nlohmann_json
+  URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+  URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_MakeAvailable(nlohmann_json)
+
 # ---- Código del microservicio ----
 
 # Algoritmos: sin dependencias, para poder testearlos de forma aislada
 add_library(algorithms STATIC src/algorithms/mergesort.cpp)
 target_include_directories(algorithms PUBLIC src)
 
-# Rutas de la API REST: separadas de main() para poder testearlas en proceso
-add_library(api STATIC src/api/server.cpp)
+add_library(
+  benchmarking STATIC
+  src/benchmark/algorithm_registry.cpp
+  src/benchmark/benchmark_runner.cpp
+  src/benchmark/runners/mergesort.cpp)
+target_include_directories(benchmarking PUBLIC src)
+target_link_libraries(benchmarking PRIVATE algorithms)
+
+# API HTTP: adaptadores de rutas y validación de peticiones
+add_library(
+  api STATIC
+  src/api/benchmark_endpoint.cpp
+  src/api/error_response.cpp
+  src/api/json_parser.cpp
+  src/api/server.cpp)
 target_include_directories(api PUBLIC src)
-target_link_libraries(api PUBLIC algorithms httplib::httplib)
+target_link_libraries(api PUBLIC httplib::httplib)
+target_link_libraries(api PRIVATE benchmarking nlohmann_json::nlohmann_json)
 
 add_executable(servicio-cpp-gt1 src/main.cpp)
 target_link_libraries(servicio-cpp-gt1 PRIVATE api)
 
-foreach(target algorithms api servicio-cpp-gt1)
+foreach(target algorithms benchmarking api servicio-cpp-gt1)
   target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
 endforeach()
 
