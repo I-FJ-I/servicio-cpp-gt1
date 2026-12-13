@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CLANG_FORMAT_VERSION: "21.1.8" # Misma versión que la usada en Dev Container y el pre commit
+    steps:
+      - name: Descarga del código
+        uses: actions/checkout@v4
+
+      - name: Instalación de clang-format
+        run: pipx install "clang-format==${CLANG_FORMAT_VERSION}"
+
+      - name: Comprobación del formato del código
+      # Solo se comprueban aquellos archivos versionados y de extensión .cpp, .hpp. h y .cc.
+      # --dry-run --Werror para que el job informe del error
+        run: |
+          clang-format --version
+          git ls-files '*.cpp' '*.hpp' '*.h' '*.cc' | xargs clang-format --dry-run --Werror
+
+  test:
+    # Los permisos del job reemplazan a los globales, por eso se repite contents: read
+    permissions:
+      contents: read  # necesario para el checkout
+      checks: write   # para que mikepenz publique el check con el informe JUnit
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Descarga del código
+        uses: actions/checkout@v4
+
+      - name: Instalación de herramientas de compilación
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build
+
+      - name: Configuración de CMake
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+
+      - name: Compilación
+        run: cmake --build build
+
+      - name: Generación del informe JUnit
+        run: ctest --test-dir build --output-junit test-results.xml
+
+      - name: Subida del informe JUnit
+        if: always() # necesario para que se publique el informe si los tests fallan
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: build/test-results.xml
+
+      - name: Check informe de tests PR
+        if: always()
+        uses: mikepenz/action-junit-report@v6
+        with:
+          report_paths: build/test-results.xml
+          check_name: Resultados de tests
+
+  package:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Descarga del código
+        uses: actions/checkout@v4
+
+      - name: Instalación de herramientas de compilación
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build
+
+      - name: Configuración de CMake
+        # Los tests se deshabilitan al haberse realizado en el anterior job
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+
+      - name: Compilación
+        run: cmake --build build
+
+      - name: Subida del artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: servicio-cpp-gt1
+          path: build/servicio-cpp-gt1
+
+      - name: Construcción de la imagen Docker
+        run: docker build -t servicio-cpp-gt1 .
+
+      - name: Arrancar el contenedor
+        run: docker run -d --name svc -p 8080:8080 servicio-cpp-gt1
+
+      - name: Test de la aplicación a /health
+        run:  curl -fsS --retry 15 --retry-delay 2 --retry-all-errors --max-time 2 http://localhost:8080/health | grep -q UP
+
+      - name: Parar el contenedor
+        if: always()
+        run: docker rm -f svc

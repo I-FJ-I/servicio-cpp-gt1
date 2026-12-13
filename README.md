@@ -1,5 +1,7 @@
 # Microservicio de Benchmarking — C++ (`servicio-cpp-gt1`)
 
+[![CI](https://github.com/I-FJ-I/servicio-cpp-gt1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/I-FJ-I/servicio-cpp-gt1/actions/workflows/ci.yml)
+
 Microservicio desarrollado en **C++** como parte del proyecto global de comparación de rendimiento de algoritmos clásicos entre distintos lenguajes de programación.
 
 ## Requisitos previos
@@ -126,6 +128,12 @@ un algoritmo:
 El endpoint de algoritmos y la validación del benchmark usan el mismo catálogo,
 así que no hay que mantener listas duplicadas. Una entrada con ejecutor
 `nullptr` se reconoce, pero sigue respondiendo `501` hasta que se implemente.
+- [X] `mergesort` (implementación base; algoritmo y tests listos, pendiente de exponerlo en el endpoint)
+- [ ] `quicksort`
+- [ ] `insertionsort`
+- [ ] `selectionsort`
+- [ ] `fibonacci`
+- [ ] `matmul` (multiplicación de matrices)
 
 ## Estructura del proyecto
 
@@ -162,8 +170,6 @@ git ls-files '*.cpp' '*.hpp' | xargs clang-format -i                   # formate
 ```
 
 ## Despliegue con Docker
-
-> Disponible cuando se complete el issue #3 (Dockerfile y pipeline de CI/CD).
 
 1. **Construir la imagen:**
 
