@@ -18,13 +18,15 @@ std::vector<int> make_input(int size) {
   return input;
 }
 
-double measure_median(const std::vector<int>& input,
-                      SortFunction sort_function) {
+}  // namespace
+
+double measure_median_ms(const std::function<void()>& prepare,
+                         const std::function<void()>& run) {
   std::array<double, kBenchmarkRunCount> durations{};
   for (double& duration : durations) {
-    std::vector<int> data = input;
+    prepare();
     const auto start = std::chrono::steady_clock::now();
-    sort_function(data);
+    run();
     const auto end = std::chrono::steady_clock::now();
     duration = std::chrono::duration<double, std::milli>(end - start).count();
   }
@@ -33,11 +35,11 @@ double measure_median(const std::vector<int>& input,
   return durations[durations.size() / 2];
 }
 
-}  // namespace
-
 double benchmark_integer_sort(int size, SortFunction sort_function) {
   const std::vector<int> input = make_input(size);
-  return measure_median(input, sort_function);
+  std::vector<int> data;
+  // La copia de la entrada se hace en `prepare`, fuera de la medición.
+  return measure_median_ms([&] { data = input; }, [&] { sort_function(data); });
 }
 
 }  // namespace bench::benchmark
