@@ -126,3 +126,12 @@ TEST_F(ApiTest, BenchmarkReportsRecognizedUnimplementedAlgorithm) {
   expect_error(res, 501, "ALGORITHM_NOT_IMPLEMENTED",
                "algorithm is not implemented in this service");
 }
+
+TEST_F(ApiTest, BenchmarkUsesPerAlgorithmSizeLimit) {
+  auto res =
+      client().Post("/api/v1/benchmark", R"({"algorithm":"matmul","size":501})",
+                    "application/json");
+
+  expect_error(res, 400, "INVALID_SIZE",
+               "size must be an integer between 1 and 500");
+}

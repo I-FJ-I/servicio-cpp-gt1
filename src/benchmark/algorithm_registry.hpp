@@ -12,6 +12,8 @@ struct Algorithm {
   std::string_view name;
   // Nulo indica que el nombre se reconoce, pero aún no tiene implementación.
   BenchmarkRunner run;
+  // Mayor `size` aceptado: acota el tiempo de las ejecuciones.
+  int max_size;
 };
 
 const Algorithm* find_algorithm(std::string_view name);
