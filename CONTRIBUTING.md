@@ -71,7 +71,13 @@ Cualquier algoritmo nuevo debe integrarse en el endpoint `POST /api/v1/benchmark
 
 - **Protocolo de medición:** Se deben ejecutar **5 mediciones** independientes (usando un reloj monótono de alta precisión como `std::chrono::steady_clock`) y devolver la **mediana** del tiempo en milisegundos (`timeMs`), con `"runs": 5`.
 - **Algoritmos de ordenación (`quicksort`, `insertionsort`, `selectionsort`):** Usa entradas pseudoaleatorias que no favorezcan un orden concreto. Las cinco mediciones deben partir de copias sin ordenar de la misma entrada; `benchmark_integer_sort` ya prepara ese patrón para `std::vector<int>`.
-- **Fibonacci (`fibonacci`):** Debe implementarse mediante **programación dinámica** (enfoque iterativo/tabular).
+- **Fibonacci (`fibonacci`):** programación dinámica iterativa con la firma
+  `std::uint64_t fibonacci(int n)`, con F(0)=0 y F(1)=1. A partir de n = 94 el
+  valor no cabe en 64 bits: se devuelve **F(n) módulo 2^64** (el desbordamiento
+  de enteros sin signo está definido en C++). Tests mínimos: F(10)=55,
+  F(93)=12200160415121876738 y F(94)=1293530146158671551.
+- **Fibonacci y matmul** no ordenan vectores: mide con `measure_median_ms` y pasa
+  el resultado a `keep_result` para que el compilador no elimine el cálculo.
 - **Multiplicación de matrices (`matmul`):** Debe operar sobre matrices cuadradas de dimensiones `size x size` según el parámetro `size` recibido en la petición.
 
 ### Cómo añadir un algoritmo
@@ -84,9 +90,11 @@ nuevo, sigue estos pasos:
    de la API.
 2. **Añade su ejecutor de benchmark** en
    `src/benchmark/runners/<nombre>.cpp` y declara la función
-   `double benchmark_<nombre>(int size)` en su cabecera. Utiliza
-   `benchmark_integer_sort(size, funcion)`: genera la entrada y devuelve la
-   mediana de cinco ejecuciones.
+   `double benchmark_<nombre>(int size)` en su cabecera. Para ordenaciones usa
+   `benchmark_integer_sort(size, funcion)`, que genera la entrada y devuelve la
+   mediana de cinco ejecuciones. Para el resto usa
+   `measure_median_ms(prepare, run)` y pasa el resultado a `keep_result`, por ejemplo:
+   `return measure_median_ms([] {}, [size] { keep_result(fibonacci(size)); });`
 3. **Registra el ejecutor** en `src/benchmark/algorithm_registry.cpp`. Si el
    nombre ya está reservado con `nullptr`, sustituye ese valor por la función
    nueva; si es un algoritmo nuevo, añade una entrada al catálogo. El catálogo

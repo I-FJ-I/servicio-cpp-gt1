@@ -121,7 +121,7 @@ un algoritmo:
 
 1. Implementa su benchmark en `src/benchmark/runners/<nombre>.cpp`; para
    algoritmos de ordenación sobre `vector<int>`, reutiliza
-   `benchmark_integer_sort`.
+   `benchmark_integer_sort`; para el resto, `measure_median_ms` y `keep_result`.
 2. Añade el nuevo archivo a `benchmarking` en `CMakeLists.txt`.
 3. Asocia su función a la entrada correspondiente del catálogo.
 
