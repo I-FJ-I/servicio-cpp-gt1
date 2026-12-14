@@ -14,16 +14,15 @@
 namespace bench::api {
 namespace {
 
-constexpr int kMaxSize = 1'000'000;
-
-bool parse_size(const JsonField& field, int& size) {
+bool parse_size(const JsonField& field, int max_size, int& size) {
   if (field.type != JsonField::Type::integer) return false;
 
   const auto conversion = std::from_chars(
       field.value.data(), field.value.data() + field.value.size(), size);
   return conversion.ec == std::errc{} &&
          conversion.ptr == field.value.data() + field.value.size() &&
-         size >= 1 && size <= kMaxSize;
+         size >= 1 && size <= max_size;
+  ;
 }
 
 void handle_benchmark(const httplib::Request& request,
@@ -48,9 +47,10 @@ void handle_benchmark(const httplib::Request& request,
     }
 
     int size = 0;
-    if (!parse_size(body.size, size)) {
+    if (!parse_size(body.size, algorithm->max_size, size)) {
       set_error_response(response, 400, "INVALID_SIZE",
-                         "size must be an integer between 1 and 1000000");
+                         "size must be an integer between 1 and " +
+                             std::to_string(algorithm->max_size));
       return;
     }
 

@@ -9,12 +9,12 @@ namespace bench::benchmark {
 namespace {
 
 constexpr std::array kAlgorithms{
-    Algorithm{"mergesort", benchmark_mergesort},
-    Algorithm{"quicksort", nullptr},
-    Algorithm{"insertionsort", nullptr},
-    Algorithm{"selectionsort", nullptr},
-    Algorithm{"fibonacci", nullptr},
-    Algorithm{"matmul", nullptr},
+    Algorithm{"mergesort", benchmark_mergesort, 1'000'000},
+    Algorithm{"quicksort", nullptr, 1'000'000},
+    Algorithm{"insertionsort", nullptr, 50'000},
+    Algorithm{"selectionsort", nullptr, 50'000},
+    Algorithm{"fibonacci", nullptr, 1'000'000},
+    Algorithm{"matmul", nullptr, 500},
 };
 
 std::vector<std::string> collect_algorithm_names(bool only_implemented) {
