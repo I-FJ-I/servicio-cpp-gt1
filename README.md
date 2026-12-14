@@ -106,10 +106,23 @@ Lo usan el `HEALTHCHECK` de la imagen Docker y el pipeline para saber si el serv
 - **Endpoint:** `GET /api/v1/algorithms`
 - **Respuesta (`200 OK`):** `{"algorithms":["mergesort"]}`
 
+El endpoint devuelve solo los algoritmos implementados. Cada algoritmo admite un
+`size` máximo distinto, elegido para que las 5 ejecuciones de una petición tarden
+como mucho unos pocos segundos:
+
+| Algoritmo | `algorithm` | Complejidad | `size` máximo |
+|---|---|---|---|
+| MergeSort | `mergesort` | O(n log n) | 1 000 000 |
+| QuickSort | `quicksort` | O(n log n) | 1 000 000 |
+| InsertionSort | `insertionsort` | O(n²) | 50 000 |
+| SelectionSort | `selectionsort` | O(n²) | 50 000 |
+| Fibonacci | `fibonacci` | O(n) | 1 000 000 |
+| Multiplicación de matrices | `matmul` | O(n³), matrices `size x size` | 500 |
+
 Actualmente solo `mergesort` está implementado. Los nombres `quicksort`,
 `insertionsort`, `selectionsort`, `fibonacci` y `matmul` están reservados para
 futuras implementaciones y responden `501 ALGORITHM_NOT_IMPLEMENTED` al solicitar
-un benchmark. Los nombres no reconocidos responden `400 INVALID_ALGORITHM`.
+un benchmark. Los nombres no reconocidos responden `400 INVALID_ALGORITHM`. Usar un tamaño inválido se responde con `400 INVALID_SIZE`.
 
 Los errores de la API usan el formato `{"error":{"code":"...","message":"..."}}`
 y el tipo de contenido `application/json`.
@@ -123,7 +136,8 @@ un algoritmo:
    algoritmos de ordenación sobre `vector<int>`, reutiliza
    `benchmark_integer_sort`.
 2. Añade el nuevo archivo a `benchmarking` en `CMakeLists.txt`.
-3. Asocia su función a la entrada correspondiente del catálogo.
+3. Asocia su función a la entrada correspondiente del catálogo, junto con su
+   `size` máximo.
 
 El endpoint de algoritmos y la validación del benchmark usan el mismo catálogo,
 así que no hay que mantener listas duplicadas. Una entrada con ejecutor
