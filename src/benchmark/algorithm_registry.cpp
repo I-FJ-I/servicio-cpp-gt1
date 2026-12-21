@@ -3,6 +3,7 @@
 #include <array>
 #include <sstream>
 
+#include "benchmark/runners/matmul.hpp"
 #include "benchmark/runners/mergesort.hpp"
 
 namespace bench::benchmark {
@@ -14,7 +15,7 @@ constexpr std::array kAlgorithms{
     Algorithm{"insertionsort", nullptr, 50'000},
     Algorithm{"selectionsort", nullptr, 50'000},
     Algorithm{"fibonacci", nullptr, 1'000'000},
-    Algorithm{"matmul", nullptr, 500},
+    Algorithm{"matmul", benchmark_matmul, 500},
 };
 
 std::vector<std::string> collect_algorithm_names(bool only_implemented) {

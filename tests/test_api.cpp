@@ -64,7 +64,7 @@ TEST_F(ApiTest, AlgorithmsReturnsImplementedAlgorithms) {
   ASSERT_TRUE(res) << "Sin respuesta del servidor";
   EXPECT_EQ(res->status, 200);
   EXPECT_EQ(res->get_header_value("Content-Type"), "application/json");
-  EXPECT_EQ(res->body, R"({"algorithms":["mergesort"]})");
+  EXPECT_EQ(res->body, R"({"algorithms":["mergesort","matmul"]})");
 }
 
 TEST_F(ApiTest, BenchmarkReturnsMedianForMergesort) {
@@ -78,6 +78,21 @@ TEST_F(ApiTest, BenchmarkReturnsMedianForMergesort) {
   EXPECT_NE(res->body.find(R"("language":"cpp")"), std::string::npos);
   EXPECT_NE(res->body.find(R"("algorithm":"mergesort")"), std::string::npos);
   EXPECT_NE(res->body.find(R"("size":1000)"), std::string::npos);
+  EXPECT_NE(res->body.find(R"("timeMs":)"), std::string::npos);
+  EXPECT_NE(res->body.find(R"("runs":5)"), std::string::npos);
+}
+
+TEST_F(ApiTest, BenchmarkReturnsMedianForMatmul) {
+  auto res =
+      client().Post("/api/v1/benchmark", R"({"algorithm":"matmul","size":100})",
+                    "application/json");
+
+  ASSERT_TRUE(res) << "Sin respuesta del servidor";
+  EXPECT_EQ(res->status, 200);
+  EXPECT_EQ(res->get_header_value("Content-Type"), "application/json");
+  EXPECT_NE(res->body.find(R"("language":"cpp")"), std::string::npos);
+  EXPECT_NE(res->body.find(R"("algorithm":"matmul")"), std::string::npos);
+  EXPECT_NE(res->body.find(R"("size":100)"), std::string::npos);
   EXPECT_NE(res->body.find(R"("timeMs":)"), std::string::npos);
   EXPECT_NE(res->body.find(R"("runs":5)"), std::string::npos);
 }
