@@ -1,7 +1,8 @@
 include(GoogleTest)
 
 # Tests unitarios: verifican que cada algoritmo produce resultados correctos
-add_executable(unit_tests test_mergesort.cpp test_benchmark_runner.cpp)
+add_executable(unit_tests test_mergesort.cpp test_matmul.cpp
+                          test_benchmark_runner.cpp)
 target_link_libraries(unit_tests PRIVATE algorithms benchmarking GTest::gtest_main)
 gtest_discover_tests(unit_tests PROPERTIES LABELS unit)
 

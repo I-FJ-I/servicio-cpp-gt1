@@ -40,13 +40,15 @@ FetchContent_MakeAvailable(nlohmann_json)
 # ---- Código del microservicio ----
 
 # Algoritmos: sin dependencias, para poder testearlos de forma aislada
-add_library(algorithms STATIC src/algorithms/mergesort.cpp)
+add_library(algorithms STATIC src/algorithms/matmul.cpp
+                              src/algorithms/mergesort.cpp)
 target_include_directories(algorithms PUBLIC src)
 
 add_library(
   benchmarking STATIC
   src/benchmark/algorithm_registry.cpp
   src/benchmark/benchmark_runner.cpp
+  src/benchmark/runners/matmul.cpp
   src/benchmark/runners/mergesort.cpp)
 target_include_directories(benchmarking PUBLIC src)
 target_link_libraries(benchmarking PRIVATE algorithms)
