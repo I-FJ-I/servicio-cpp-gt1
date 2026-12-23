@@ -5,13 +5,14 @@
 
 #include "benchmark/runners/matmul.hpp"
 #include "benchmark/runners/mergesort.hpp"
+#include "benchmark/runners/quicksort.hpp"
 
 namespace bench::benchmark {
 namespace {
 
 constexpr std::array kAlgorithms{
     Algorithm{"mergesort", benchmark_mergesort, 1'000'000},
-    Algorithm{"quicksort", nullptr, 1'000'000},
+    Algorithm{"quicksort", benchmark_quicksort, 1'000'000},
     Algorithm{"insertionsort", nullptr, 50'000},
     Algorithm{"selectionsort", nullptr, 50'000},
     Algorithm{"fibonacci", nullptr, 1'000'000},

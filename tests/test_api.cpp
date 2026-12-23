@@ -64,7 +64,7 @@ TEST_F(ApiTest, AlgorithmsReturnsImplementedAlgorithms) {
   ASSERT_TRUE(res) << "Sin respuesta del servidor";
   EXPECT_EQ(res->status, 200);
   EXPECT_EQ(res->get_header_value("Content-Type"), "application/json");
-  EXPECT_EQ(res->body, R"({"algorithms":["mergesort","matmul"]})");
+  EXPECT_EQ(res->body, R"({"algorithms":["mergesort","quicksort","matmul"]})");
 }
 
 TEST_F(ApiTest, BenchmarkReturnsMedianForMergesort) {
@@ -77,6 +77,21 @@ TEST_F(ApiTest, BenchmarkReturnsMedianForMergesort) {
   EXPECT_EQ(res->get_header_value("Content-Type"), "application/json");
   EXPECT_NE(res->body.find(R"("language":"cpp")"), std::string::npos);
   EXPECT_NE(res->body.find(R"("algorithm":"mergesort")"), std::string::npos);
+  EXPECT_NE(res->body.find(R"("size":1000)"), std::string::npos);
+  EXPECT_NE(res->body.find(R"("timeMs":)"), std::string::npos);
+  EXPECT_NE(res->body.find(R"("runs":5)"), std::string::npos);
+}
+
+TEST_F(ApiTest, BenchmarkReturnsMedianForQuicksort) {
+  auto res = client().Post("/api/v1/benchmark",
+                           R"({"algorithm":"quicksort","size":1000})",
+                           "application/json");
+
+  ASSERT_TRUE(res) << "Sin respuesta del servidor";
+  EXPECT_EQ(res->status, 200);
+  EXPECT_EQ(res->get_header_value("Content-Type"), "application/json");
+  EXPECT_NE(res->body.find(R"("language":"cpp")"), std::string::npos);
+  EXPECT_NE(res->body.find(R"("algorithm":"quicksort")"), std::string::npos);
   EXPECT_NE(res->body.find(R"("size":1000)"), std::string::npos);
   EXPECT_NE(res->body.find(R"("timeMs":)"), std::string::npos);
   EXPECT_NE(res->body.find(R"("runs":5)"), std::string::npos);
@@ -133,9 +148,18 @@ TEST_F(ApiTest, BenchmarkRejectsNonIntegerSize) {
                "size must be an integer between 1 and 1000000");
 }
 
+TEST_F(ApiTest, BenchmarkRejectsOutOfRangeSizeForQuicksort) {
+  auto res = client().Post("/api/v1/benchmark",
+                           R"({"algorithm":"quicksort","size":1000001})",
+                           "application/json");
+
+  expect_error(res, 400, "INVALID_SIZE",
+               "size must be an integer between 1 and 1000000");
+}
+
 TEST_F(ApiTest, BenchmarkReportsRecognizedUnimplementedAlgorithm) {
   auto res = client().Post("/api/v1/benchmark",
-                           R"({"algorithm":"quicksort","size":10})",
+                           R"({"algorithm":"insertionsort","size":10})",
                            "application/json");
 
   expect_error(res, 501, "ALGORITHM_NOT_IMPLEMENTED",

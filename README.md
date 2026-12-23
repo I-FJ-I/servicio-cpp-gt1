@@ -104,7 +104,7 @@ Lo usan el `HEALTHCHECK` de la imagen Docker y el pipeline para saber si el serv
 ### Algoritmos disponibles
 
 - **Endpoint:** `GET /api/v1/algorithms`
-- **Respuesta (`200 OK`):** `{"algorithms":["mergesort","matmul"]}`
+- **Respuesta (`200 OK`):** `{"algorithms":["mergesort","quicksort","matmul"]}`
 
 El endpoint devuelve solo los algoritmos implementados. Cada algoritmo admite un
 `size` máximo distinto, elegido para que las 5 ejecuciones de una petición tarden
@@ -119,7 +119,7 @@ como mucho unos pocos segundos:
 | Fibonacci | `fibonacci` | O(n) | 1 000 000 |
 | Multiplicación de matrices | `matmul` | O(n³), matrices `size x size` | 500 |
 
-Actualmente están implementados `mergesort` y `matmul`. Los nombres `quicksort`,
+Actualmente están implementados `mergesort`, `quicksort` y `matmul`. Los nombres
 `insertionsort`, `selectionsort` y `fibonacci` están reservados para
 futuras implementaciones y responden `501 ALGORITHM_NOT_IMPLEMENTED` al solicitar
 un benchmark. Los nombres no reconocidos responden `400 INVALID_ALGORITHM`. Usar un tamaño inválido se responde con `400 INVALID_SIZE`.
@@ -143,7 +143,7 @@ El endpoint de algoritmos y la validación del benchmark usan el mismo catálogo
 así que no hay que mantener listas duplicadas. Una entrada con ejecutor
 `nullptr` se reconoce, pero sigue respondiendo `501` hasta que se implemente.
 - [X] `mergesort` (implementación base; algoritmo y tests listos, pendiente de exponerlo en el endpoint)
-- [ ] `quicksort`
+- [X] `quicksort`
 - [ ] `insertionsort`
 - [ ] `selectionsort`
 - [ ] `fibonacci`
