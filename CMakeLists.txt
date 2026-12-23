@@ -41,7 +41,8 @@ FetchContent_MakeAvailable(nlohmann_json)
 
 # Algoritmos: sin dependencias, para poder testearlos de forma aislada
 add_library(algorithms STATIC src/algorithms/matmul.cpp
-                              src/algorithms/mergesort.cpp)
+                              src/algorithms/mergesort.cpp
+                              src/algorithms/quicksort.cpp)
 target_include_directories(algorithms PUBLIC src)
 
 add_library(
@@ -49,7 +50,8 @@ add_library(
   src/benchmark/algorithm_registry.cpp
   src/benchmark/benchmark_runner.cpp
   src/benchmark/runners/matmul.cpp
-  src/benchmark/runners/mergesort.cpp)
+  src/benchmark/runners/mergesort.cpp
+  src/benchmark/runners/quicksort.cpp)
 target_include_directories(benchmarking PUBLIC src)
 target_link_libraries(benchmarking PRIVATE algorithms)
 
